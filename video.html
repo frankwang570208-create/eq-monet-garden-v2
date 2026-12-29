@@ -442,7 +442,7 @@ document.getElementById("thumbsGrid").addEventListener("click", (e) => {
   if (!b) return;
   const target = activeShots.find(a => a.id === Number(b.dataset.sid));
   if (!target) return;
-  curTime = target.start + 0.05;
+  curTime = playing ? (target.start + 0.05) : Math.min(target.end - 0.5, target.start + 1.25);
   lastSpokenShotId = -1;
   if (playing) startAudioTracks(curTime);
   drawFrame(curTime);
@@ -604,11 +604,11 @@ function drawFrame(t) {
     ctx.restore();
   }
 
-  // Soft fade in at 0:00 and fade out at end
-  if (t < 0.8) {
+  // Soft fade in at 0:00 (only while playing/recording so paused 00:00 shows crisp Shot 01!) and fade out at end
+  if (playing && t < 0.8) {
     ctx.fillStyle = `rgba(18, 38, 33, ${1 - t / 0.8})`;
     ctx.fillRect(0, 0, W, H);
-  } else if (t > totalDur - 1.2) {
+  } else if (playing && t > totalDur - 1.2) {
     ctx.fillStyle = `rgba(18, 38, 33, ${Math.min(1, (t - (totalDur - 1.2)) / 1.2)})`;
     ctx.fillRect(0, 0, W, H);
   }
